@@ -587,6 +587,58 @@ footer {
   margin-bottom: 2rem;
 }
 
+/* Custom Size Buttons */
+.custom-size-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.custom-size-btn {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 9px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.custom-size-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  transform: translateY(-1px);
+}
+
+.custom-size-btn.active {
+  background: var(--accent-color);
+  color: #fff;
+  border-color: var(--accent-color);
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+/* Dynamic cell sizes per grid size */
+#sudoku-board[data-grid-size="4"] td {
+  width: 72px;
+  height: 72px;
+  font-size: 2rem;
+}
+
+#sudoku-board[data-grid-size="6"] td {
+  width: 60px;
+  height: 60px;
+  font-size: 1.7rem;
+}
+
+#sudoku-board[data-grid-size="9"] td {
+  width: 50px;
+  height: 50px;
+  font-size: 1.5rem;
+}
+
 /* Responsive */
 @media (max-width: 992px) {
   .app-container {

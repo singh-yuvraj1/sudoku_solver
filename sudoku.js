@@ -2,415 +2,306 @@
 
 console.log("Yuvraj Sudoku Solver Initialized");
 
-// Sample Sudoku Boards
-const EASY_BOARD =
-"1-58-2----9--764-52--4--819-19--73-6762-83-9-----61-5---76---3-43--2-5-16--3-89--";
+// =============================================
+// GRID CONFIGURATION (mutable per grid size)
+// =============================================
 
-const MEDIUM_BOARD =
-"-3-5--8-45-42---1---8--9---79-8-61-3-----54---5------78-----7-2---7-46--61-3--5--";
+let GRID_SIZE  = 9;
+let BOX_ROWS   = 3;
+let BOX_COLS   = 3;
+let TOTAL_CELLS = 81;
+let VALID_DIGITS = ['1','2','3','4','5','6','7','8','9'];
 
-const HARD_BOARD =
-"8----------36------7--9-2---5---7-------457-----1---3---1----68--85---1--9----4--";
+function setGridConfig(size) {
+    GRID_SIZE   = size;
+    TOTAL_CELLS = size * size;
+    if (size === 4) { BOX_ROWS = 2; BOX_COLS = 2; }
+    else if (size === 6) { BOX_ROWS = 2; BOX_COLS = 3; }
+    else             { BOX_ROWS = 3; BOX_COLS = 3; }
+    VALID_DIGITS = Array.from({ length: size }, (_, i) => String(i + 1));
+}
 
-const TEST_MODE = true;
+// =============================================
+// SAMPLE 9×9 BOARDS
+// =============================================
 
-const SudokuSolver = (function (testMode) {
+const EASY_BOARD   = "1-58-2----9--764-52--4--819-19--73-6762-83-9-----61-5---76---3-43--2-5-16--3-89--";
+const MEDIUM_BOARD = "-3-5--8-45-42---1---8--9---79-8-61-3-----54---5------78-----7-2---7-46--61-3--5--";
+const HARD_BOARD   = "8----------36------7--9-2---5---7-------457-----1---3---1----68--85---1--9----4--";
 
-    let solverObject;
+// =============================================
+// SUDOKU SOLVER MODULE
+// =============================================
 
-    // =========================
-    // PUBLIC FUNCTIONS
-    // =========================
+const SudokuSolver = (function () {
+
+    // ---------- Public API ----------
 
     function solveSudoku(boardString) {
-
-        const boardArray = boardString.split("");
-
-        if (!isBoardValid(boardArray)) {
-            return false;
-        }
-
+        const boardArray = boardString.split('');
+        if (!isBoardValid(boardArray)) return false;
         return solveRecursively(boardString);
     }
 
     function solveAndPrint(boardString) {
-
-        const solvedBoard = solveSudoku(boardString);
-
-        if (solvedBoard) {
-            console.log(convertBoardToString(solvedBoard.split("")));
-        }
-
-        return solvedBoard;
+        const solved = solveSudoku(boardString);
+        if (solved) console.log(convertBoardToString(solved.split('')));
+        return solved;
     }
 
-    // =========================
-    // CORE BACKTRACKING LOGIC
-    // =========================
+    // ---------- Core Backtracking ----------
 
     function solveRecursively(boardString) {
-
-        let boardArray = boardString.split("");
-
-        if (isBoardSolved(boardArray)) {
-            return boardArray.join("");
-        }
+        const boardArray = boardString.split('');
+        if (isBoardSolved(boardArray)) return boardArray.join('');
 
         const nextCell = getNextEmptyCell(boardArray);
+        if (!nextCell) return false;
 
-        if (!nextCell) {
-            return false;
-        }
-
-        const emptyCellIndex = nextCell.index;
-        const possibleValues = nextCell.choices;
+        const { index: emptyCellIndex, choices: possibleValues } = nextCell;
 
         for (let i = 0; i < possibleValues.length; i++) {
-
             boardArray[emptyCellIndex] = possibleValues[i];
-            
+
             if (window.solverSteps) {
                 window.solverSteps.push({ index: emptyCellIndex, value: possibleValues[i] });
             }
 
-            let solution = solveRecursively(boardArray.join(""));
-
-            if (solution) {
-                return solution;
-            }
+            const solution = solveRecursively(boardArray.join(''));
+            if (solution) return solution;
         }
 
+        boardArray[emptyCellIndex] = '-';
         if (window.solverSteps) {
-            window.solverSteps.push({ index: emptyCellIndex, value: "" });
+            window.solverSteps.push({ index: emptyCellIndex, value: '' });
         }
 
         return false;
     }
 
-    // =========================
-    // VALIDATION FUNCTIONS
-    // =========================
+    // ---------- Validation ----------
 
     function isBoardSolved(boardArray) {
-
-        for (let i = 0; i < boardArray.length; i++) {
-
-            if (boardArray[i] === "-") {
-                return false;
-            }
-        }
-
-        return true;
+        return boardArray.every(cell => cell !== '-');
     }
 
     function isBoardValid(boardArray) {
-
-        return (
-            validateAllRows(boardArray) &&
-            validateAllColumns(boardArray) &&
-            validateAllBoxes(boardArray)
-        );
+        return validateAllRows(boardArray) &&
+               validateAllColumns(boardArray) &&
+               validateAllBoxes(boardArray);
     }
 
     function getNextEmptyCell(boardArray) {
-
         for (let i = 0; i < boardArray.length; i++) {
-
-            if (boardArray[i] === "-") {
-
-                const usedNumbers = getRelatedValues(boardArray, i);
-
-                const availableChoices =
-                    ["1","2","3","4","5","6","7","8","9"]
-                    .filter(function(number) {
-
-                        return usedNumbers.indexOf(number) < 0;
-                    });
-
-                return {
-                    index: i,
-                    choices: availableChoices
-                };
+            if (boardArray[i] === '-') {
+                const used = getRelatedValues(boardArray, i);
+                const choices = VALID_DIGITS.filter(d => !used.includes(d));
+                return { index: i, choices };
             }
         }
     }
 
-    // =========================
-    // BOARD HELPERS
-    // =========================
+    // ---------- Board Helpers ----------
 
     function getRelatedValues(boardArray, cellIndex) {
-
         return getRow(boardArray, cellIndex)
             .concat(getColumn(boardArray, cellIndex))
             .concat(getBox(boardArray, cellIndex));
     }
 
     function getRow(boardArray, cellIndex) {
-
-        const rowStart = Math.floor(cellIndex / 9) * 9;
-
-        return boardArray.slice(rowStart, rowStart + 9);
+        const rowStart = Math.floor(cellIndex / GRID_SIZE) * GRID_SIZE;
+        return boardArray.slice(rowStart, rowStart + GRID_SIZE);
     }
 
     function getColumn(boardArray, cellIndex) {
-
-        const columnStart = cellIndex % 9;
-
-        return [0,1,2,3,4,5,6,7,8].map(function(row) {
-
-            return boardArray[columnStart + row * 9];
-        });
+        const colStart = cellIndex % GRID_SIZE;
+        return Array.from({ length: GRID_SIZE }, (_, i) => boardArray[colStart + i * GRID_SIZE]);
     }
 
     function getBox(boardArray, cellIndex) {
+        const col    = cellIndex % GRID_SIZE;
+        const row    = Math.floor(cellIndex / GRID_SIZE);
+        const startCol = Math.floor(col / BOX_COLS) * BOX_COLS;
+        const startRow = Math.floor(row / BOX_ROWS) * BOX_ROWS;
 
-        const boxColumn = Math.floor(cellIndex / 3) % 3;
-        const boxRow = Math.floor(cellIndex / 27);
-
-        const startingIndex = boxColumn * 3 + boxRow * 27;
-
-        return [0,1,2,9,10,11,18,19,20].map(function(offset) {
-
-            return boardArray[startingIndex + offset];
-        });
-    }
-
-    // =========================
-    // ROW VALIDATION
-    // =========================
-
-    function validateAllRows(boardArray) {
-
-        return [0,9,18,27,36,45,54,63,72]
-            .map(function(index) {
-
-                return getRow(boardArray, index);
-            })
-            .reduce(function(valid,row) {
-
-                return isCollectionValid(row) && valid;
-            }, true);
-    }
-
-    // =========================
-    // COLUMN VALIDATION
-    // =========================
-
-    function validateAllColumns(boardArray) {
-
-        return [0,1,2,3,4,5,6,7,8]
-            .map(function(index) {
-
-                return getColumn(boardArray, index);
-            })
-            .reduce(function(valid,column) {
-
-                return isCollectionValid(column) && valid;
-            }, true);
-    }
-
-    // =========================
-    // BOX VALIDATION
-    // =========================
-
-    function validateAllBoxes(boardArray) {
-
-        return [0,3,6,27,30,33,54,57,60]
-            .map(function(index) {
-
-                return getBox(boardArray, index);
-            })
-            .reduce(function(valid,box) {
-
-                return isCollectionValid(box) && valid;
-            }, true);
-    }
-
-    // =========================
-    // DUPLICATE CHECK
-    // =========================
-
-    function isCollectionValid(collection) {
-
-        const frequencyMap = {};
-
-        for (let i = 0; i < collection.length; i++) {
-
-            if (collection[i] !== "-") {
-
-                if (frequencyMap[collection[i]] === undefined) {
-
-                    frequencyMap[collection[i]] = 1;
-
-                } else {
-
-                    return false;
-                }
+        const cells = [];
+        for (let r = 0; r < BOX_ROWS; r++) {
+            for (let c = 0; c < BOX_COLS; c++) {
+                cells.push(boardArray[(startRow + r) * GRID_SIZE + (startCol + c)]);
             }
         }
+        return cells;
+    }
 
+    // ---------- Row / Column / Box Validation ----------
+
+    function validateAllRows(boardArray) {
+        return Array.from({ length: GRID_SIZE }, (_, i) => i * GRID_SIZE)
+            .every(idx => isCollectionValid(getRow(boardArray, idx)));
+    }
+
+    function validateAllColumns(boardArray) {
+        return Array.from({ length: GRID_SIZE }, (_, i) => i)
+            .every(idx => isCollectionValid(getColumn(boardArray, idx)));
+    }
+
+    function validateAllBoxes(boardArray) {
+        const startIndices = [];
+        for (let br = 0; br < GRID_SIZE / BOX_ROWS; br++) {
+            for (let bc = 0; bc < GRID_SIZE / BOX_COLS; bc++) {
+                startIndices.push(br * BOX_ROWS * GRID_SIZE + bc * BOX_COLS);
+            }
+        }
+        return startIndices.every(idx => isCollectionValid(getBox(boardArray, idx)));
+    }
+
+    function isCollectionValid(collection) {
+        const seen = {};
+        for (const cell of collection) {
+            if (cell !== '-') {
+                if (seen[cell]) return false;
+                seen[cell] = true;
+            }
+        }
         return true;
     }
 
-    // =========================
-    // PRINT BOARD
-    // =========================
-
     function convertBoardToString(boardArray) {
-
-        return [0,9,18,27,36,45,54,63,72]
-            .map(function(index) {
-
-                return getRow(boardArray,index).join(" ");
-            })
-            .join("\n");
+        return Array.from({ length: GRID_SIZE }, (_, i) => getRow(boardArray, i * GRID_SIZE).join(' ')).join('\n');
     }
 
-    // =========================
-    // EXPOSE METHODS
-    // =========================
+    return {
+        solveSudoku,
+        solveAndPrint,
+        solveRecursively,
+        isBoardSolved,
+        isBoardValid,
+        getNextEmptyCell,
+        getRelatedValues,
+        validateAllRows,
+        validateAllColumns,
+        validateAllBoxes,
+        getRow,
+        getColumn,
+        getBox,
+        isCollectionValid,
+        convertBoardToString
+    };
+})();
 
-    if (testMode) {
-
-        solverObject = {
-
-            solveSudoku,
-            solveAndPrint,
-            solveRecursively,
-            isBoardSolved,
-            isBoardValid,
-            getNextEmptyCell,
-            getRelatedValues,
-            validateAllRows,
-            validateAllColumns,
-            validateAllBoxes,
-            getRow,
-            getColumn,
-            getBox,
-            isCollectionValid,
-            convertBoardToString
-        };
-
-    } else {
-
-        solverObject = {
-
-            solveSudoku,
-            solveAndPrint
-        };
-    }
-
-    return solverObject;
-
-})(TEST_MODE);
-
-// =========================
+// =============================================
 // UI / APP LOGIC
-// =========================
+// =============================================
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- State Variables ---
-    let timerInterval = null;
+    // --- State ---
+    let timerInterval  = null;
     let secondsElapsed = 0;
-    let movesMade = 0;
-    let isSolving = false;
-    let currentSpeed = 'normal';
-    let speedDelays = { slow: 150, normal: 50, fast: 5 };
-    
-    // --- DOM Elements ---
-    const boardTds = document.querySelectorAll('#sudoku-board td');
-    const btnEasy = document.getElementById('btn-easy');
-    const btnMedium = document.getElementById('btn-medium');
-    const btnHard = document.getElementById('btn-hard');
-    const btnRandom = document.getElementById('btn-random');
-    const btnSolveInstantly = document.getElementById('btn-solve-instantly');
-    const btnAutoDemo = document.getElementById('btn-auto-demo');
-    const btnClear = document.getElementById('btn-clear');
-    
-    const statTime = document.getElementById('stat-time');
-    const statMoves = document.getElementById('stat-moves');
+    let movesMade      = 0;
+    let isSolving      = false;
+    let currentSpeed   = 'normal';
+    const speedDelays  = { slow: 150, normal: 50, fast: 5 };
+
+    // --- DOM refs that never change ---
+    const statTime       = document.getElementById('stat-time');
+    const statMoves      = document.getElementById('stat-moves');
     const statCompletion = document.getElementById('stat-completion');
     const statDifficulty = document.getElementById('stat-difficulty');
-    const statFilled = document.getElementById('stat-filled');
-    const statEmpty = document.getElementById('stat-empty');
-    const statusText = document.getElementById('status-text');
-    const progressBar = document.getElementById('progress-bar');
-    
-    const themeToggle = document.getElementById('theme-toggle');
+    const statFilled     = document.getElementById('stat-filled');
+    const statEmpty      = document.getElementById('stat-empty');
+    const statusText     = document.getElementById('status-text');
+    const progressBar    = document.getElementById('progress-bar');
+    const themeToggle    = document.getElementById('theme-toggle');
     const successOverlay = document.getElementById('success-overlay');
-    const btnCloseModal = document.getElementById('btn-close-modal');
-    
-    const speedBtns = document.querySelectorAll('.speed-btn');
+    const btnCloseModal  = document.getElementById('btn-close-modal');
+    const speedBtns      = document.querySelectorAll('.speed-btn');
+    const sudokuTable    = document.getElementById('sudoku-board');
 
-    // --- Theming ---
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+    // Board-cell NodeList — rebuilt whenever the board is regenerated
+    let boardTds = [];
 
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeIcon(newTheme);
-    });
+    // =========================================
+    // BOARD RENDERING
+    // =========================================
 
-    function updateThemeIcon(theme) {
-        if (theme === 'dark') {
-            themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
-        } else {
-            themeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
+    function renderBoard(size) {
+        setGridConfig(size);
+        sudokuTable.innerHTML = '';
+        sudokuTable.setAttribute('data-grid-size', size);
+
+        // Colgroups — one per box-column band
+        const numColGroups = GRID_SIZE / BOX_COLS;
+        for (let cg = 0; cg < numColGroups; cg++) {
+            const colgroup = document.createElement('colgroup');
+            for (let c = 0; c < BOX_COLS; c++) colgroup.appendChild(document.createElement('col'));
+            sudokuTable.appendChild(colgroup);
         }
+
+        // Tbodies — one per box-row band
+        const numTbodies = GRID_SIZE / BOX_ROWS;
+        for (let tb = 0; tb < numTbodies; tb++) {
+            const tbody = document.createElement('tbody');
+            for (let r = 0; r < BOX_ROWS; r++) {
+                const tr = document.createElement('tr');
+                for (let c = 0; c < GRID_SIZE; c++) tr.appendChild(document.createElement('td'));
+                tbody.appendChild(tr);
+            }
+            sudokuTable.appendChild(tbody);
+        }
+
+        // Refresh live NodeList
+        boardTds = Array.from(sudokuTable.querySelectorAll('td'));
+        initBoardCells();
     }
 
-    // --- Board Initialization ---
-    boardTds.forEach((td, index) => {
-        td.setAttribute('contenteditable', 'true');
-        td.dataset.index = index;
-        
-        // Hover highlighting (row, col, box)
-        td.addEventListener('mouseenter', () => highlightRelated(index));
-        td.addEventListener('mouseleave', clearHighlight);
-        
-        // Input handling
-        td.addEventListener('input', handleInput);
-        td.addEventListener('focus', () => {
-            if (!isSolving) td.classList.add('active');
+    // =========================================
+    // CELL INITIALISATION
+    // =========================================
+
+    function initBoardCells() {
+        boardTds.forEach((td, index) => {
+            td.setAttribute('contenteditable', 'true');
+            td.dataset.index = index;
+            td.addEventListener('mouseenter', () => highlightRelated(index));
+            td.addEventListener('mouseleave', clearHighlight);
+            td.addEventListener('input', handleInput);
+            td.addEventListener('focus', () => { if (!isSolving) td.classList.add('active'); });
+            td.addEventListener('blur',  () => td.classList.remove('active'));
         });
-        td.addEventListener('blur', () => {
-            td.classList.remove('active');
-        });
-    });
+    }
+
+    // =========================================
+    // INPUT HANDLING
+    // =========================================
 
     function handleInput(e) {
-        if (isSolving) {
-            e.target.innerText = "";
-            return;
-        }
+        if (isSolving) { e.target.innerText = ''; return; }
 
-        const td = e.target;
+        const td   = e.target;
         const text = td.innerText;
-        
+        const maxDigit = String(GRID_SIZE);
+
         if (text.length > 0) {
-            const char = text[text.length - 1]; // take last char typed
-            if (/[1-9]/.test(char)) {
+            const char = text[text.length - 1];
+            const validPattern = new RegExp(`^[1-${maxDigit}]$`);
+            if (validPattern.test(char)) {
                 td.innerText = char;
                 movesMade++;
                 statMoves.innerText = movesMade;
                 startTimer();
                 checkErrors(td);
             } else {
-                td.innerText = "";
+                td.innerText = '';
             }
         }
-        
+
         updateStats();
-        // Move caret to end
+        // Restore caret to end
         const range = document.createRange();
-        const sel = window.getSelection();
-        if(td.childNodes.length > 0) {
+        const sel   = window.getSelection();
+        if (td.childNodes.length > 0) {
             range.setStart(td.childNodes[0], td.innerText.length);
             range.collapse(true);
             sel.removeAllRanges();
@@ -420,30 +311,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function checkErrors(td) {
         td.classList.remove('error');
-        const val = td.innerText;
-        if (!val) return;
-        
-        const boardStr = getBoardString();
-        const tempArr = boardStr.split('');
-        if (!SudokuSolver.isBoardValid(tempArr)) {
+        if (!td.innerText) return;
+        if (!SudokuSolver.isBoardValid(getBoardString().split(''))) {
             td.classList.add('error');
             setTimeout(() => td.classList.remove('error'), 800);
         }
     }
 
+    // =========================================
+    // HIGHLIGHTING
+    // =========================================
+
     function highlightRelated(index) {
         if (isSolving) return;
-        const row = Math.floor(index / 9);
-        const col = index % 9;
-        const boxRow = Math.floor(row / 3);
-        const boxCol = Math.floor(col / 3);
+        const row    = Math.floor(index / GRID_SIZE);
+        const col    = index % GRID_SIZE;
+        const boxRow = Math.floor(row / BOX_ROWS);
+        const boxCol = Math.floor(col / BOX_COLS);
 
         boardTds.forEach((td, i) => {
-            const r = Math.floor(i / 9);
-            const c = i % 9;
-            const bR = Math.floor(r / 3);
-            const bC = Math.floor(c / 3);
-
+            const r  = Math.floor(i / GRID_SIZE);
+            const c  = i % GRID_SIZE;
+            const bR = Math.floor(r / BOX_ROWS);
+            const bC = Math.floor(c / BOX_COLS);
             if (r === row || c === col || (bR === boxRow && bC === boxCol)) {
                 td.classList.add('highlight');
             }
@@ -454,23 +344,21 @@ document.addEventListener('DOMContentLoaded', () => {
         boardTds.forEach(td => td.classList.remove('highlight', 'active'));
     }
 
-    // --- Statistics & Timer ---
-    function updateStats() {
-        let filled = 0;
-        boardTds.forEach(td => {
-            if (td.innerText !== "") filled++;
-        });
-        
-        statFilled.innerText = filled;
-        statEmpty.innerText = 81 - filled;
-        
-        const percentage = Math.round((filled / 81) * 100);
-        statCompletion.innerText = percentage + '%';
-        progressBar.style.width = percentage + '%';
+    // =========================================
+    // STATS & TIMER
+    // =========================================
 
-        if (filled === 81 && !isSolving) {
-            checkWinCondition();
-        }
+    function updateStats() {
+        let filled = boardTds.filter(td => td.innerText !== '').length;
+
+        statFilled.innerText = filled;
+        statEmpty.innerText  = TOTAL_CELLS - filled;
+
+        const pct = Math.round((filled / TOTAL_CELLS) * 100);
+        statCompletion.innerText  = pct + '%';
+        progressBar.style.width   = pct + '%';
+
+        if (filled === TOTAL_CELLS && !isSolving) checkWinCondition();
     }
 
     function startTimer() {
@@ -484,30 +372,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function stopTimer() {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
+    function stopTimer()  { clearInterval(timerInterval); timerInterval = null; }
 
     function resetTimer() {
         stopTimer();
         secondsElapsed = 0;
-        statTime.innerText = "00:00";
+        statTime.innerText  = '00:00';
         movesMade = 0;
-        statMoves.innerText = "0";
+        statMoves.innerText = '0';
     }
 
-    // --- Controls ---
+    // =========================================
+    // BOARD CONTROLS
+    // =========================================
+
     function loadBoard(boardString, diff) {
         resetBoard();
         statDifficulty.innerText = diff;
-        
-        const cells = boardString.split("");
-        boardTds.forEach((td, i) => {
-            if (cells[i] !== "-") {
-                td.innerText = cells[i];
-                td.classList.add('fixed');
-                td.setAttribute('contenteditable', 'false');
+        boardString.split('').forEach((ch, i) => {
+            if (ch !== '-') {
+                boardTds[i].innerText = ch;
+                boardTds[i].classList.add('fixed');
+                boardTds[i].setAttribute('contenteditable', 'false');
             }
         });
         updateStats();
@@ -516,179 +402,208 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetBoard() {
         stopTimer();
         boardTds.forEach(td => {
-            td.innerText = "";
-            td.className = "";
+            td.innerText = '';
+            td.className = '';
             td.setAttribute('contenteditable', 'true');
         });
         resetTimer();
         updateStats();
-        statusText.innerText = "Waiting...";
-        statDifficulty.innerText = "Custom";
+        statusText.innerText     = 'Waiting...';
+        statDifficulty.innerText = 'Custom';
     }
 
     function getBoardString() {
-        let str = "";
-        boardTds.forEach(td => {
-            const val = td.innerText;
-            str += val ? val : "-";
-        });
-        return str;
+        return boardTds.map(td => td.innerText || '-').join('');
     }
 
-    btnEasy.addEventListener('click', () => loadBoard(EASY_BOARD, 'Easy'));
-    btnMedium.addEventListener('click', () => loadBoard(MEDIUM_BOARD, 'Medium'));
-    btnHard.addEventListener('click', () => loadBoard(HARD_BOARD, 'Hard'));
-    btnRandom.addEventListener('click', () => {
+    // =========================================
+    // PRESET BUTTONS (9×9 only)
+    // =========================================
+
+    document.getElementById('btn-easy').addEventListener('click', () => {
+        if (GRID_SIZE !== 9) { renderBoard(9); resetBoard(); }
+        loadBoard(EASY_BOARD, 'Easy');
+    });
+    document.getElementById('btn-medium').addEventListener('click', () => {
+        if (GRID_SIZE !== 9) { renderBoard(9); resetBoard(); }
+        loadBoard(MEDIUM_BOARD, 'Medium');
+    });
+    document.getElementById('btn-hard').addEventListener('click', () => {
+        if (GRID_SIZE !== 9) { renderBoard(9); resetBoard(); }
+        loadBoard(HARD_BOARD, 'Hard');
+    });
+    document.getElementById('btn-random').addEventListener('click', () => {
+        if (GRID_SIZE !== 9) { renderBoard(9); resetBoard(); }
         const boards = [EASY_BOARD, MEDIUM_BOARD, HARD_BOARD];
-        const diffs = ['Easy', 'Medium', 'Hard'];
+        const diffs  = ['Easy', 'Medium', 'Hard'];
         const r = Math.floor(Math.random() * 3);
         loadBoard(boards[r], diffs[r]);
     });
-    
-    btnClear.addEventListener('click', resetBoard);
 
-    // --- Solving Logic ---
-    btnSolveInstantly.addEventListener('click', () => {
+    document.getElementById('btn-clear').addEventListener('click', resetBoard);
+
+    // =========================================
+    // CUSTOM BOARD SIZE BUTTONS
+    // =========================================
+
+    document.querySelectorAll('.custom-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.custom-size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const size = parseInt(btn.dataset.size);
+            renderBoard(size);
+            resetBoard();
+            statusText.innerText     = `${size}×${size} board ready — fill it in!`;
+            statDifficulty.innerText = `${size}×${size} Custom`;
+        });
+    });
+
+    // =========================================
+    // SOLVING
+    // =========================================
+
+    document.getElementById('btn-solve-instantly').addEventListener('click', () => {
         if (isSolving) return;
-        const boardStr = getBoardString();
         window.solverSteps = [];
-        
-        const solution = SudokuSolver.solveSudoku(boardStr);
+        const solution = SudokuSolver.solveSudoku(getBoardString());
         if (solution) {
-            const cells = solution.split("");
-            boardTds.forEach((td, i) => {
-                if(td.innerText === "") {
-                    td.innerText = cells[i];
-                    td.classList.add('success', 'solved-animation');
+            solution.split('').forEach((ch, i) => {
+                if (boardTds[i].innerText === '') {
+                    boardTds[i].innerText = ch;
+                    boardTds[i].classList.add('success', 'solved-animation');
                 }
             });
             updateStats();
             stopTimer();
             showSuccess();
         } else {
-            alert("This board is unsolvable or invalid.");
+            alert('This board is unsolvable or invalid.');
         }
     });
 
     speedBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', e => {
             speedBtns.forEach(b => b.classList.remove('active'));
-            const target = e.target;
-            target.classList.add('active');
-            currentSpeed = target.dataset.speed;
+            e.target.classList.add('active');
+            currentSpeed = e.target.dataset.speed;
         });
     });
 
-    // --- Auto Demo Mode (Visualization) ---
-    btnAutoDemo.addEventListener('click', async () => {
+    document.getElementById('btn-auto-demo').addEventListener('click', async () => {
         if (isSolving) return;
-        
-        if (getBoardString() === "-".repeat(81)) {
-            btnRandom.click();
+
+        if (getBoardString() === '-'.repeat(TOTAL_CELLS)) {
+            if (GRID_SIZE === 9) document.getElementById('btn-random').click();
+            else { alert('Please fill in at least some cells first.'); return; }
         }
 
-        const boardStr = getBoardString();
         window.solverSteps = [];
-        
-        statusText.innerText = "AI is thinking...";
-        const solution = SudokuSolver.solveSudoku(boardStr);
-        
+        statusText.innerText = 'AI is thinking...';
+        const solution = SudokuSolver.solveSudoku(getBoardString());
+
         if (!solution) {
-            statusText.innerText = "Invalid/Unsolvable Board";
-            alert("Cannot solve this board.");
+            statusText.innerText = 'Invalid/Unsolvable Board';
+            alert('Cannot solve this board.');
             return;
         }
 
         isSolving = true;
         stopTimer();
-        btnAutoDemo.disabled = true;
-        btnSolveInstantly.disabled = true;
-        btnClear.disabled = true;
-
-        statusText.innerText = "Visualizing...";
+        document.getElementById('btn-auto-demo').disabled        = true;
+        document.getElementById('btn-solve-instantly').disabled   = true;
+        document.getElementById('btn-clear').disabled             = true;
+        statusText.innerText = 'Visualizing...';
 
         const steps = window.solverSteps;
         for (let i = 0; i < steps.length; i++) {
             if (!isSolving) break;
-            
             const step = steps[i];
-            const td = boardTds[step.index];
-            
+            const td   = boardTds[step.index];
+
             boardTds.forEach(t => t.classList.remove('active'));
-            
             td.classList.add('active');
             td.innerText = step.value;
-            
-            if (step.value === "") {
+
+            if (step.value === '') {
                 td.classList.add('error');
                 setTimeout(() => td.classList.remove('error'), speedDelays[currentSpeed]);
             } else {
                 td.classList.remove('error');
             }
 
-            if (i % 5 === 0) {
-                updateStats();
-            }
-
+            if (i % 5 === 0) updateStats();
             await sleep(speedDelays[currentSpeed]);
         }
 
         boardTds.forEach(t => t.classList.remove('active', 'error'));
         updateStats();
-        
         isSolving = false;
-        btnAutoDemo.disabled = false;
-        btnSolveInstantly.disabled = false;
-        btnClear.disabled = false;
-        
+        document.getElementById('btn-auto-demo').disabled        = false;
+        document.getElementById('btn-solve-instantly').disabled   = false;
+        document.getElementById('btn-clear').disabled             = false;
         showSuccess();
     });
 
-    function sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     function checkWinCondition() {
-        const boardStr = getBoardString();
-        if (SudokuSolver.isBoardValid(boardStr.split(""))) {
+        if (SudokuSolver.isBoardValid(getBoardString().split(''))) {
             showSuccess();
             stopTimer();
         }
     }
 
     function showSuccess() {
-        statusText.innerText = "Solved!";
+        statusText.innerText = 'Solved!';
         successOverlay.classList.add('active');
         triggerConfetti();
     }
 
-    btnCloseModal.addEventListener('click', () => {
-        successOverlay.classList.remove('active');
-    });
+    btnCloseModal.addEventListener('click', () => successOverlay.classList.remove('active'));
 
     function triggerConfetti() {
-        if(typeof confetti !== 'undefined') {
-            var duration = 3 * 1000;
-            var animationEnd = Date.now() + duration;
-            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
-
-            function randomInRange(min, max) {
-                return Math.random() * (max - min) + min;
-            }
-
-            var interval = setInterval(function() {
-                var timeLeft = animationEnd - Date.now();
-
-                if (timeLeft <= 0) {
-                    return clearInterval(interval);
-                }
-
-                var particleCount = 50 * (timeLeft / duration);
-                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
-                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
-            }, 250);
-        }
+        if (typeof confetti === 'undefined') return;
+        const duration   = 3000;
+        const animEnd    = Date.now() + duration;
+        const defaults   = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+        const rnd        = (min, max) => Math.random() * (max - min) + min;
+        const iv = setInterval(() => {
+            const left = animEnd - Date.now();
+            if (left <= 0) return clearInterval(iv);
+            const cnt = 50 * (left / duration);
+            confetti({ ...defaults, particleCount: cnt, origin: { x: rnd(0.1, 0.3), y: Math.random() - 0.2 } });
+            confetti({ ...defaults, particleCount: cnt, origin: { x: rnd(0.7, 0.9), y: Math.random() - 0.2 } });
+        }, 250);
     }
 
+    // =========================================
+    // THEMING
+    // =========================================
+
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const cur      = document.documentElement.getAttribute('data-theme');
+        const newTheme = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+        themeToggle.innerHTML = theme === 'dark'
+            ? '<i class="fa-solid fa-sun"></i>'
+            : '<i class="fa-solid fa-moon"></i>';
+    }
+
+    // =========================================
+    // BOOT — render the default 9×9 board
+    // =========================================
+
+    renderBoard(9);
+    updateStats();
     console.log("Created & Customized by Yuvraj Singh");
 });

@@ -65,6 +65,16 @@
                 </div>
 
                 <div class="panel-card">
+                    <h3><i class="fa-solid fa-table-cells"></i> Custom Board</h3>
+                    <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Choose grid size — then fill every cell yourself and hit Solve!</p>
+                    <div class="custom-size-group">
+                        <button class="custom-size-btn" data-size="4" id="btn-size-4">4 × 4</button>
+                        <button class="custom-size-btn" data-size="6" id="btn-size-6">6 × 6</button>
+                        <button class="custom-size-btn" data-size="9" id="btn-size-9">9 × 9</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
                     <h3><i class="fa-solid fa-rotate-left"></i> Actions</h3>
                     <div class="btn-group full">
                         <button id="btn-clear" class="danger">Clear Board</button>
@@ -94,27 +104,7 @@
                 </div>
 
                 <div class="board-wrapper">
-                    <table id="sudoku-board">
-                        <colgroup><col><col><col></colgroup>
-                        <colgroup><col><col><col></colgroup>
-                        <colgroup><col><col><col></colgroup>
-                        
-                        <tbody id="board-body-0">
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                        </tbody>
-                        <tbody id="board-body-1">
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                        </tbody>
-                        <tbody id="board-body-2">
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                        </tbody>
-                    </table>
+                    <table id="sudoku-board"></table>
                 </div>
 
                 <div class="progress-container">
