@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Sudoku Solver</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- External Libs -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="sudoku.js"></script>
+</head>
+<body>
+    <div class="bg-particles"></div>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo"><span>YUVRAJ</span> SINGH</div>
+            <div class="subtitle">Advanced Sudoku Solver</div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Solve Sudoku with <span class="highlight">AI Backtracking</span></h1>
+            <p>Experience a premium grade sudoku solver featuring real-time visual tracking, performance metrics, and a dynamic UI.</p>
+        </section>
+
+        <div class="app-container">
+            <!-- Left Controls -->
+            <aside class="controls-panel">
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-puzzle-piece"></i> Sample Puzzles</h3>
+                    <div class="btn-group">
+                        <button id="btn-easy">Easy</button>
+                        <button id="btn-medium">Medium</button>
+                        <button id="btn-hard">Hard</button>
+                        <button id="btn-random">Random</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-robot"></i> Solver Engine</h3>
+                    <div class="btn-group full">
+                        <button id="btn-solve-instantly" class="primary">Solve Instantly</button>
+                        <button id="btn-auto-demo">Watch AI Solve</button>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Animation Speed</span>
+                        <div class="speed-controls">
+                            <button class="speed-btn" data-speed="slow">Slow</button>
+                            <button class="speed-btn active" data-speed="normal">Normal</button>
+                            <button class="speed-btn" data-speed="fast">Fast</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-rotate-left"></i> Actions</h3>
+                    <div class="btn-group full">
+                        <button id="btn-clear" class="danger">Clear Board</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Board -->
+            <section class="board-container">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">Time</span>
+                        <span class="stat-value" id="stat-time">00:00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Moves</span>
+                        <span class="stat-value" id="stat-moves">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="stat-completion">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Difficulty</span>
+                        <span class="stat-value" id="stat-difficulty" style="color: var(--accent-color);">Custom</span>
+                    </div>
+                </div>
+
+                <div class="board-wrapper">
+                    <table id="sudoku-board">
+                        <colgroup><col><col><col></colgroup>
+                        <colgroup><col><col><col></colgroup>
+                        <colgroup><col><col><col></colgroup>
+                        
+                        <tbody id="board-body-0">
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                        <tbody id="board-body-1">
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                        <tbody id="board-body-2">
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </section>
+
+            <!-- Right Info -->
+            <aside class="info-panel">
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-chart-line"></i> Statistics</h3>
+                    <ul class="feature-list" style="margin-top: 15px;">
+                        <li><i class="fa-solid fa-check-circle"></i> <span id="stat-filled">0</span> Cells Filled</li>
+                        <li><i class="fa-regular fa-circle"></i> <span id="stat-empty">81</span> Empty Cells</li>
+                        <li id="status-text" style="color: var(--accent-color); font-weight: 600; margin-top: 10px;">Status: Waiting...</li>
+                    </ul>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fa-solid fa-code"></i> Features</h3>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-bolt"></i> Backtracking Algorithm</li>
+                        <li><i class="fa-solid fa-eye"></i> Real-time Visualization</li>
+                        <li><i class="fa-solid fa-keyboard"></i> Custom Input Validation</li>
+                        <li><i class="fa-solid fa-moon"></i> Dark / Light Theme</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>Designed & Developed by <strong>Yuvraj Singh</strong></p>
+            <div class="social-links">
+                <a href="#" class="social-btn"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" class="social-btn"><i class="fa-solid fa-globe"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-modal">
+            <h2>Puzzle Solved!</h2>
+            <p>The AI successfully solved the Sudoku.</p>
+            <button class="primary" id="btn-close-modal">Awesome!</button>
+        </div>
+    </div>
+
+</body>
+</html>
