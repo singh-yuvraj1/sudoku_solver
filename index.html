@@ -4,427 +4,370 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Sudoku Platform — Yuvraj Singh</title>
+    <title>Premium Sudoku Platform & AI Lab</title>
     <meta name="description"
-        content="Professional Sudoku training platform with AI solving, step-by-step visualization, and multi-size boards.">
+        content="A professional, developer-crafted Sudoku platform with step-by-step AI backtracking visualization, learning tools, and custom boards.">
+    <!-- Google Fonts -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
+    <!-- FontAwesome for professional icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+
+    <!-- Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="sudoku-engine.js"></script>
-    <script src="puzzle-generator.js"></script>
 </head>
 
 <body>
-    <div class="bg-particles"></div>
-
-    <!-- ═══════════════════════════════════════ HEADER ═══════════════════════════ -->
+    <!-- Premium Header -->
     <header>
-        <div class="logo-container">
-            <div class="logo"><span>YUVRAJ</span> SINGH</div>
-            <div class="subtitle">Advanced Sudoku Platform</div>
+        <div class="header-logo">
+            <i class="fa-solid fa-square-poll-vertical logo-icon"></i>
+            <div class="logo-text">
+                <h1>SUDOKU<span>LAB</span></h1>
+                <span class="logo-sub">AI-Powered Puzzle Studio</span>
+            </div>
         </div>
-        <nav class="tab-nav" role="tablist">
-            <button class="tab-btn active" data-tab="classic" id="tab-btn-classic" role="tab">
-                <i class="fa-solid fa-calculator"></i> Classic Solver
+
+        <nav class="navigation-tabs" role="tablist">
+            <button class="nav-tab active" data-tab="custom" id="tab-btn-custom" role="tab" aria-selected="true">
+                <i class="fa-solid fa-sliders"></i> Custom Sandbox
             </button>
-            <button class="tab-btn" data-tab="play" id="tab-btn-play" role="tab">
-                <i class="fa-solid fa-gamepad"></i> Play or AI Solve
+            <button class="nav-tab" data-tab="library" id="tab-btn-library" role="tab" aria-selected="false">
+                <i class="fa-solid fa-book-open"></i> Puzzle Library
             </button>
         </nav>
-        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
-            <i class="fa-solid fa-sun"></i>
+
+        <button class="theme-switch" id="theme-toggle" aria-label="Toggle visual theme">
+            <i class="fa-solid fa-moon"></i>
         </button>
     </header>
 
+    <!-- Main Workspace -->
     <main>
 
-        <!-- ═══════════════════════════════════════ CLASSIC TAB ══════════════════════ -->
-        <div id="tab-classic" class="tab-content active" role="tabpanel">
-            <section class="hero">
-                <h1>Solve Sudoku with <span class="highlight">AI Backtracking</span></h1>
-                <p>Load a preset puzzle or build your own custom board, then watch the AI solve it step-by-step.</p>
-            </section>
+        <!-- ════════════════════ CUSTOM PLAY TAB ════════════════════ -->
+        <section id="tab-custom" class="tab-content active" role="tabpanel">
+            <div class="workspace-layout">
 
-            <div class="app-container">
-                <!-- Left: Controls -->
-                <aside class="controls-panel">
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-puzzle-piece"></i> Sample Puzzles</h3>
-                        <div class="btn-group">
-                            <button id="btn-easy">Easy</button>
-                            <button id="btn-medium">Medium</button>
-                            <button id="btn-hard">Hard</button>
-                            <button id="btn-random">Random</button>
+                <!-- Left Control Column -->
+                <aside class="sidebar-aside left-sidebar">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-table-cells"></i> Grid Dimensions</h2>
+                        <p class="panel-desc">Choose a size. This will generate a blank canvas for custom puzzle
+                            building.</p>
+                        <div class="grid-size-selector">
+                            <button class="size-select-btn" data-size="4">4 × 4</button>
+                            <button class="size-select-btn" data-size="6">6 × 6</button>
+                            <button class="size-select-btn active" data-size="9">9 × 9</button>
+                            <button class="size-select-btn" data-size="12">12 × 12</button>
                         </div>
                     </div>
 
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-robot"></i> Solver Engine</h3>
-                        <div class="btn-group full">
-                            <button id="btn-solve-instantly" class="primary">Solve Instantly</button>
-                            <button id="btn-auto-demo">Watch AI Solve</button>
-                        </div>
-                        <div style="margin-top:15px;">
-                            <span style="font-size:0.8rem;color:var(--text-secondary);">Animation Speed</span>
-                            <div class="speed-controls">
-                                <button class="speed-btn" data-speed="slow">Slow</button>
-                                <button class="speed-btn active" data-speed="normal">Normal</button>
-                                <button class="speed-btn" data-speed="fast">Fast</button>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-play"></i> AI Backtracking</h2>
+                        <p class="panel-desc">Watch the backtracking solver process possibilities in real-time.</p>
+                        <div class="control-actions">
+                            <button id="btn-custom-ai-watch" class="btn-primary">
+                                <i class="fa-solid fa-microchip"></i> Watch AI Solve
+                            </button>
+                            <div class="ai-running-controls" id="custom-ai-run-controls" style="display: none;">
+                                <button id="btn-custom-ai-pause" class="btn-secondary">
+                                    <i class="fa-solid fa-pause"></i> Pause
+                                </button>
+                                <button id="btn-custom-ai-resume" class="btn-secondary" style="display: none;">
+                                    <i class="fa-solid fa-play"></i> Resume
+                                </button>
                             </div>
+                            <button id="btn-custom-ai-instant" class="btn-outline">
+                                <i class="fa-solid fa-bolt"></i> Solve Instantly
+                            </button>
                         </div>
                     </div>
 
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-table-cells"></i> Custom Board</h3>
-                        <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Choose size — fill
-                            it yourself, then solve!</p>
-                        <div class="custom-size-group">
-                            <button class="custom-size-btn" data-size="4" id="btn-size-4">4×4</button>
-                            <button class="custom-size-btn" data-size="6" id="btn-size-6">6×6</button>
-                            <button class="custom-size-btn" data-size="9" id="btn-size-9">9×9</button>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-gauge-high"></i> Solving Speed</h2>
+                        <div class="speed-selector">
+                            <button class="speed-select-btn" data-speed="slow">Slow</button>
+                            <button class="speed-select-btn active" data-speed="normal">Normal</button>
+                            <button class="speed-select-btn" data-speed="fast">Fast</button>
+                            <button class="speed-select-btn" data-speed="instant">Instant</button>
                         </div>
                     </div>
 
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-rotate-left"></i> Actions</h3>
-                        <div class="btn-group full">
-                            <button id="btn-clear" class="danger">Clear Board</button>
-                        </div>
+                    <div class="panel-section actions-section">
+                        <button id="btn-custom-clear" class="btn-danger-outline">
+                            <i class="fa-solid fa-rotate"></i> Reset Board
+                        </button>
                     </div>
                 </aside>
 
-                <!-- Center: Board -->
-                <section class="board-container">
-                    <div class="stats-bar">
-                        <div class="stat-item">
-                            <span class="stat-label">Time</span>
-                            <span class="stat-value" id="stat-time">00:00</span>
+                <!-- Center Board Area -->
+                <article class="board-area">
+                    <div class="metrics-panel">
+                        <div class="metric-block">
+                            <span class="metric-label">Mistakes Allowed</span>
+                            <span class="metric-val text-error" id="custom-mistakes">0 / 5</span>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Moves</span>
-                            <span class="stat-value" id="stat-moves">0</span>
+                        <div class="metric-block">
+                            <span class="metric-label">Completion</span>
+                            <span class="metric-val" id="custom-completion">0%</span>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Completed</span>
-                            <span class="stat-value" id="stat-completion">0%</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Difficulty</span>
-                            <span class="stat-value" id="stat-difficulty"
-                                style="color:var(--accent-color);">Custom</span>
+                        <div class="metric-block">
+                            <span class="metric-label">Validation</span>
+                            <span class="status-badge state-solvable" id="custom-validation-badge">
+                                <i class="fa-solid fa-circle-check"></i> Solvable
+                            </span>
                         </div>
                     </div>
 
-                    <div class="board-wrapper">
-                        <table id="sudoku-board"></table>
-                    </div>
-
-                    <div class="progress-container">
-                        <div class="progress-bar" id="progress-bar"></div>
-                    </div>
-                </section>
-
-                <!-- Right: Info -->
-                <aside class="info-panel">
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-chart-line"></i> Statistics</h3>
-                        <ul class="feature-list" style="margin-top:15px;">
-                            <li><i class="fa-solid fa-check-circle"></i> <span id="stat-filled">0</span> Cells Filled
-                            </li>
-                            <li><i class="fa-regular fa-circle"></i> <span id="stat-empty">81</span> Empty Cells</li>
-                            <li id="status-text" style="color:var(--accent-color);font-weight:600;margin-top:10px;">
-                                Status: Waiting...</li>
-                        </ul>
-                    </div>
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-code"></i> Features</h3>
-                        <ul class="feature-list">
-                            <li><i class="fa-solid fa-bolt"></i> Backtracking Algorithm</li>
-                            <li><i class="fa-solid fa-eye"></i> Real-time Visualization</li>
-                            <li><i class="fa-solid fa-keyboard"></i> Custom Input Validation</li>
-                            <li><i class="fa-solid fa-moon"></i> Dark / Light Theme</li>
-                        </ul>
-                    </div>
-                </aside>
-            </div>
-        </div>
-
-        <!-- ═══════════════════════════════════════ PLAY TAB ════════════════════════ -->
-        <div id="tab-play" class="tab-content" role="tabpanel">
-            <section class="hero">
-                <h1><span class="highlight">Play</span> or Let <span class="highlight">AI Solve</span></h1>
-                <p>Generate any puzzle, solve it yourself, get hints, or watch the AI think through every step.</p>
-            </section>
-
-            <div class="play-dashboard">
-
-                <!-- ── LEFT: Config Panel ── -->
-                <aside class="play-config-panel">
-
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-table-cells-large"></i> Board Size</h3>
-                        <div class="size-picker">
-                            <button class="size-btn" data-size="4" id="play-size-4">4×4</button>
-                            <button class="size-btn" data-size="6" id="play-size-6">6×6</button>
-                            <button class="size-btn active" data-size="9" id="play-size-9">9×9</button>
-                            <button class="size-btn" data-size="12" id="play-size-12">12×12</button>
+                    <div class="board-frame">
+                        <div class="board-container">
+                            <table id="custom-board" class="sudoku-grid"></table>
                         </div>
                     </div>
 
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-signal"></i> Difficulty</h3>
-                        <div class="diff-picker">
-                            <button class="diff-btn active" data-diff="easy" id="play-diff-easy">
-                                <span class="diff-label">Easy</span>
-                                <span class="diff-sub">~40% empty</span>
-                            </button>
-                            <button class="diff-btn" data-diff="medium" id="play-diff-medium">
-                                <span class="diff-label">Medium</span>
-                                <span class="diff-sub">~52% empty</span>
-                            </button>
-                            <button class="diff-btn" data-diff="hard" id="play-diff-hard">
-                                <span class="diff-label">Hard</span>
-                                <span class="diff-sub">~62% empty</span>
-                            </button>
-                            <button class="diff-btn" data-diff="expert" id="play-diff-expert">
-                                <span class="diff-label">Expert</span>
-                                <span class="diff-sub">~70% empty</span>
-                            </button>
-                        </div>
+                    <div class="board-progress-track">
+                        <div class="board-progress-fill" id="custom-progress-bar"></div>
                     </div>
+                </article>
 
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-sliders"></i> Mode</h3>
-                        <div class="mode-picker">
-                            <button class="mode-btn active" data-mode="player" id="play-mode-player">
-                                <i class="fa-solid fa-user"></i>
-                                <span>Player</span>
-                                <small>Solve yourself</small>
-                            </button>
-                            <button class="mode-btn" data-mode="ai" id="play-mode-ai">
-                                <i class="fa-solid fa-robot"></i>
-                                <span>AI Solve</span>
-                                <small>Watch AI think</small>
-                            </button>
-                            <button class="mode-btn" data-mode="hybrid" id="play-mode-hybrid">
-                                <i class="fa-solid fa-code-branch"></i>
-                                <span>Hybrid</span>
-                                <small>You + AI</small>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button class="generate-btn" id="btn-generate">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        Generate Puzzle
-                    </button>
-                    <div class="generating-indicator" id="generating-indicator" style="display:none;">
-                        <div class="spinner"></div>
-                        <span>Generating puzzle…</span>
-                    </div>
-                </aside>
-
-                <!-- ── CENTER: Board ── -->
-                <section class="play-board-area">
-
-                    <!-- Stats row -->
-                    <div class="play-stats-bar">
-                        <div class="play-stat">
-                            <i class="fa-solid fa-clock"></i>
-                            <div>
-                                <span class="play-stat-label">Time</span>
-                                <span class="play-stat-value" id="play-time">00:00</span>
-                            </div>
-                        </div>
-                        <div class="play-stat">
-                            <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger-color)"></i>
-                            <div>
-                                <span class="play-stat-label">Mistakes</span>
-                                <span class="play-stat-value" id="play-mistakes">0</span>
-                            </div>
-                        </div>
-                        <div class="play-stat">
-                            <i class="fa-solid fa-arrows-turn-right"></i>
-                            <div>
-                                <span class="play-stat-label">Moves</span>
-                                <span class="play-stat-value" id="play-moves">0</span>
-                            </div>
-                        </div>
-                        <div class="play-stat">
-                            <i class="fa-solid fa-percent" style="color:var(--success-color)"></i>
-                            <div>
-                                <span class="play-stat-label">Progress</span>
-                                <span class="play-stat-value" id="play-completion">0%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Board -->
-                    <div class="board-wrapper play-board-wrapper">
-                        <div class="board-status-badge" id="play-board-badge">Waiting for puzzle…</div>
-                        <table id="play-board"></table>
-                    </div>
-
-                    <!-- Progress -->
-                    <div class="progress-container">
-                        <div class="progress-bar" id="play-progress-bar"></div>
-                    </div>
-
-                    <!-- Player controls -->
-                    <div class="play-controls-row" id="player-controls">
-                        <button class="ctrl-btn" id="btn-play-undo" title="Undo">
-                            <i class="fa-solid fa-rotate-left"></i> Undo
-                        </button>
-                        <button class="ctrl-btn" id="btn-play-redo" title="Redo">
-                            <i class="fa-solid fa-rotate-right"></i> Redo
-                        </button>
-                        <button class="ctrl-btn hint-btn" id="btn-play-hint" title="Get a hint">
-                            <i class="fa-solid fa-lightbulb"></i> Hint
-                            <span class="hint-count" id="hint-count">3</span>
-                        </button>
-                        <button class="ctrl-btn" id="btn-play-check" title="Check board">
-                            <i class="fa-solid fa-spell-check"></i> Check
-                        </button>
-                        <button class="ctrl-btn danger-btn" id="btn-play-clear">
-                            <i class="fa-solid fa-trash"></i> Clear
-                        </button>
-                    </div>
-
-                    <!-- AI controls -->
-                    <div class="play-controls-row" id="ai-controls" style="display:none;">
-                        <button class="ctrl-btn primary-btn" id="btn-ai-instant">
-                            <i class="fa-solid fa-bolt"></i> Instant
-                        </button>
-                        <button class="ctrl-btn primary-btn" id="btn-ai-watch">
-                            <i class="fa-solid fa-play"></i> Watch AI
-                        </button>
-                        <button class="ctrl-btn" id="btn-ai-stop" style="display:none;">
-                            <i class="fa-solid fa-stop"></i> Stop
-                        </button>
-                        <div class="speed-inline">
-                            <span>Speed:</span>
-                            <button class="speed-btn-sm" data-speed="slow">Slow</button>
-                            <button class="speed-btn-sm active" data-speed="normal">Normal</button>
-                            <button class="speed-btn-sm" data-speed="fast">Fast</button>
-                            <button class="speed-btn-sm" data-speed="instant">Instant</button>
-                        </div>
-                        <button class="ctrl-btn danger-btn" id="btn-ai-clear">
-                            <i class="fa-solid fa-trash"></i> Clear
-                        </button>
-                    </div>
-
-                    <!-- Hybrid controls -->
-                    <div class="play-controls-row" id="hybrid-controls" style="display:none;">
-                        <button class="ctrl-btn" id="btn-hybrid-undo"><i class="fa-solid fa-rotate-left"></i>
-                            Undo</button>
-                        <button class="ctrl-btn hint-btn" id="btn-hybrid-hint">
-                            <i class="fa-solid fa-lightbulb"></i> Hint
-                            <span class="hint-count" id="hybrid-hint-count">3</span>
-                        </button>
-                        <button class="ctrl-btn" id="btn-hybrid-step">
-                            <i class="fa-solid fa-forward-step"></i> AI Next Step
-                        </button>
-                        <button class="ctrl-btn primary-btn" id="btn-hybrid-complete">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Complete
-                        </button>
-                        <button class="ctrl-btn danger-btn" id="btn-hybrid-clear">
-                            <i class="fa-solid fa-trash"></i> Clear
-                        </button>
-                    </div>
-
-                </section>
-
-                <!-- ── RIGHT: Info Panel ── -->
-                <aside class="play-info-panel">
-
-                    <!-- Lives -->
-                    <div class="panel-card lives-card" id="lives-card">
-                        <h3><i class="fa-solid fa-heart"></i> Lives</h3>
-                        <div class="lives-row" id="lives-display">
-                            <i class="fa-solid fa-heart life-heart"></i>
-                            <i class="fa-solid fa-heart life-heart"></i>
-                            <i class="fa-solid fa-heart life-heart"></i>
-                        </div>
-                        <p class="lives-sub">3 mistakes allowed</p>
-                    </div>
-
-                    <!-- AI Reasoning -->
-                    <div class="panel-card reasoning-card">
-                        <h3><i class="fa-solid fa-brain"></i> AI Reasoning</h3>
-                        <div class="reasoning-panel" id="reasoning-panel">
-                            <div class="reasoning-empty">
-                                <i class="fa-solid fa-robot"></i>
-                                <p>Generate a puzzle and start the AI to see its reasoning here.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Learning Mode -->
-                    <div class="panel-card">
-                        <h3><i class="fa-solid fa-graduation-cap"></i> Learning Mode</h3>
-                        <div class="toggle-row">
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="candidates-toggle">
+                <!-- Right Info Column -->
+                <aside class="sidebar-aside right-sidebar">
+                    <div class="panel-section learning-panel">
+                        <h2><i class="fa-solid fa-graduation-cap"></i> Learning Mode</h2>
+                        <div class="checkbox-setting">
+                            <label class="toggle-control">
+                                <input type="checkbox" id="custom-candidates-toggle">
                                 <span class="toggle-slider"></span>
                             </label>
-                            <span>Show candidate numbers</span>
+                            <span class="setting-label">Show candidate values</span>
                         </div>
-                        <p style="font-size:0.78rem;color:var(--text-secondary);margin-top:8px;">
-                            Shows all valid digits in each empty cell. Updates as you fill the board.
+                        <p class="setting-help">Displays potential candidate values in the corners of unfilled cells.
                         </p>
                     </div>
 
-                    <!-- Validation badge -->
-                    <div class="panel-card validation-card" id="validation-card">
-                        <h3><i class="fa-solid fa-shield-halved"></i> Board State</h3>
-                        <div class="validation-badge valid" id="validation-badge">
-                            <i class="fa-solid fa-circle-check"></i>
-                            <span>Valid</span>
+                    <div class="panel-section reasoning-panel">
+                        <h2><i class="fa-solid fa-brain"></i> AI Reasoning Console</h2>
+                        <div class="console-box" id="custom-reasoning-log">
+                            <div class="console-placeholder">
+                                <i class="fa-solid fa-robot"></i>
+                                <p>Write some numbers or run the AI solver to observe logical decisions.</p>
+                            </div>
                         </div>
-                        <p class="validation-msg" id="validation-msg">No conflicts detected.</p>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ════════════════════ PUZZLE LIBRARY TAB ════════════════════ -->
+        <section id="tab-library" class="tab-content" role="tabpanel">
+            <div class="workspace-layout">
+
+                <!-- Left Control Column -->
+                <aside class="sidebar-aside left-sidebar">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-table-cells"></i> Grid Dimensions</h2>
+                        <p class="panel-desc">Filter the library catalog by grid size.</p>
+                        <div class="grid-size-selector">
+                            <button class="size-select-btn lib-size-btn" data-size="4">4 × 4</button>
+                            <button class="size-select-btn lib-size-btn" data-size="6">6 × 6</button>
+                            <button class="size-select-btn lib-size-btn active" data-size="9">9 × 9</button>
+                            <button class="size-select-btn lib-size-btn" data-size="12">12 × 12</button>
+                        </div>
                     </div>
 
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-layer-group"></i> Library Catalog</h2>
+                        <p class="panel-desc">Select a difficulty category to view handcrafted puzzles.</p>
+
+                        <div class="difficulty-picker">
+                            <button class="diff-picker-btn active" data-diff="easy">
+                                <span class="diff-title">Easy</span>
+                                <span class="diff-desc">Introductory puzzles</span>
+                            </button>
+                            <button class="diff-picker-btn" data-diff="medium">
+                                <span class="diff-title">Medium</span>
+                                <span class="diff-desc">Standard challenges</span>
+                            </button>
+                            <button class="diff-picker-btn" data-diff="hard">
+                                <span class="diff-title">Hard</span>
+                                <span class="diff-desc">Advanced deduction</span>
+                            </button>
+                            <button class="diff-picker-btn" data-diff="expert">
+                                <span class="diff-title">Expert</span>
+                                <span class="diff-desc">Extensive backtracking</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-list-ol"></i> Select Puzzle</h2>
+                        <div class="puzzle-catalog-list" id="library-puzzle-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
                 </aside>
+
+                <!-- Center Board Area -->
+                <article class="board-area">
+                    <div class="metrics-panel">
+                        <div class="metric-block">
+                            <span class="metric-label">Timer</span>
+                            <span class="metric-val" id="library-timer">00:00</span>
+                        </div>
+                        <div class="metric-block">
+                            <span class="metric-label">Mistakes</span>
+                            <span class="metric-val" id="library-mistakes">0</span>
+                        </div>
+                        <div class="metric-block">
+                            <span class="metric-label">Progress</span>
+                            <span class="metric-val" id="library-completion">0%</span>
+                        </div>
+                        <div class="metric-block">
+                            <span class="metric-label">Active Board</span>
+                            <span class="status-badge" id="library-info-badge">Select a puzzle</span>
+                        </div>
+                    </div>
+
+                    <div class="board-frame">
+                        <div class="board-container">
+                            <table id="library-board" class="sudoku-grid"></table>
+                        </div>
+                    </div>
+
+                    <div class="board-progress-track">
+                        <div class="board-progress-fill" id="library-progress-bar"></div>
+                    </div>
+
+                    <!-- Gameplay Actions Bar -->
+                    <div class="gameplay-actions-row">
+                        <button id="btn-library-undo" class="btn-game-action" title="Undo Move">
+                            <i class="fa-solid fa-rotate-left"></i> Undo
+                        </button>
+                        <button id="btn-library-redo" class="btn-game-action" title="Redo Move">
+                            <i class="fa-solid fa-rotate-right"></i> Redo
+                        </button>
+                        <button id="btn-library-hint" class="btn-game-action hint-action" title="Get Hint">
+                            <i class="fa-solid fa-lightbulb"></i> Hint <span class="action-badge"
+                                id="library-hint-count">3</span>
+                        </button>
+                        <button id="btn-library-validate" class="btn-game-action" title="Check Current Validity">
+                            <i class="fa-solid fa-shield-check"></i> Validate
+                        </button>
+                        <button id="btn-library-reset" class="btn-game-action danger" title="Reset Current Board">
+                            <i class="fa-solid fa-trash-can"></i> Clear
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Right Info Column -->
+                <aside class="sidebar-aside right-sidebar">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-graduation-cap"></i> Learning Mode</h2>
+                        <div class="checkbox-setting">
+                            <label class="toggle-control">
+                                <input type="checkbox" id="library-candidates-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="setting-label">Show candidate values</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-robot"></i> AI Engine Support</h2>
+                        <p class="panel-desc">Stuck? Let the AI demonstrate the solution step-by-step.</p>
+                        <div class="control-actions">
+                            <button id="btn-library-ai-watch" class="btn-primary">
+                                <i class="fa-solid fa-microchip"></i> Watch AI Solve
+                            </button>
+                            <div class="ai-running-controls" id="library-ai-run-controls" style="display: none;">
+                                <button id="btn-library-ai-pause" class="btn-secondary">
+                                    <i class="fa-solid fa-pause"></i> Pause
+                                </button>
+                                <button id="btn-library-ai-resume" class="btn-secondary" style="display: none;">
+                                    <i class="fa-solid fa-play"></i> Resume
+                                </button>
+                            </div>
+                            <button id="btn-library-ai-instant" class="btn-outline">
+                                <i class="fa-solid fa-bolt"></i> Solve Instantly
+                            </button>
+                        </div>
+                        <div class="speed-control-wrapper" style="margin-top: 15px;">
+                            <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">Solver
+                                Speed</span>
+                            <div class="speed-selector mini">
+                                <button class="speed-select-btn-lib" data-speed="slow">Slow</button>
+                                <button class="speed-select-btn-lib active" data-speed="normal">Norm</button>
+                                <button class="speed-select-btn-lib" data-speed="fast">Fast</button>
+                                <button class="speed-select-btn-lib" data-speed="instant">Inst</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-section reasoning-panel">
+                        <h2><i class="fa-solid fa-brain"></i> AI Reasoning Console</h2>
+                        <div class="console-box" id="library-reasoning-log">
+                            <div class="console-placeholder">
+                                <i class="fa-solid fa-robot"></i>
+                                <p>Select a puzzle and start the AI solver to view the engine's backtracking steps.</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
             </div>
-        </div>
+        </section>
 
     </main>
 
-    <!-- Footer -->
+    <!-- Professional Footer -->
     <footer>
-        <div class="footer-content">
-            <p>Designed &amp; Developed by <strong>Yuvraj Singh</strong></p>
-            <div class="social-links">
-                <a href="#" class="social-btn"><i class="fa-brands fa-github"></i></a>
-                <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
-                <a href="#" class="social-btn"><i class="fa-solid fa-globe"></i></a>
+        <div class="footer-inner">
+            <p>&copy; 2026! All rights reserved..</p>
+            <p>&copy; Made by Yuvraj Singh.</p>
+            <div class="footer-links">
+                <a href="https://github.com" target="_blank" aria-label="GitHub Repository"><i
+                        class="fa-brands fa-github"></i></a>
+                <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn Profile"><i
+                        class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Developer Portfolio"><i class="fa-solid fa-globe"></i></a>
             </div>
         </div>
     </footer>
 
-    <!-- ─── Modals ─────────────────────────────────────────────────────────────── -->
+    <!-- Overlay Modals -->
 
-    <!-- Success overlay (shared) -->
-    <div class="success-overlay" id="success-overlay">
-        <div class="success-modal">
-            <div class="success-icon"><i class="fa-solid fa-trophy"></i></div>
-            <h2>Puzzle Solved!</h2>
-            <p id="success-msg">Congratulations! You completed the puzzle.</p>
-            <div class="success-stats" id="success-stats"></div>
-            <button class="primary" id="btn-close-modal">Awesome!</button>
+    <!-- Success Celebration Modal -->
+    <div class="modal-overlay" id="modal-success">
+        <div class="modal-card success-card">
+            <div class="modal-icon success-icon"><i class="fa-solid fa-trophy"></i></div>
+            <h2>Victory Achieved!</h2>
+            <p id="modal-success-message">The Sudoku grid has been successfully solved with all numbers aligned
+                perfectly.</p>
+            <div class="modal-stats" id="modal-success-stats">
+                <!-- Populated by JS -->
+            </div>
+            <button class="btn-primary" id="btn-modal-success-close">Acknowledge</button>
         </div>
     </div>
 
-    <!-- Game Over overlay -->
-    <div class="success-overlay" id="gameover-overlay">
-        <div class="success-modal gameover-modal">
-            <div class="success-icon gameover-icon"><i class="fa-solid fa-skull-crossbones"></i></div>
+    <!-- Game Over Failure Modal -->
+    <div class="modal-overlay" id="modal-gameover">
+        <div class="modal-card gameover-card">
+            <div class="modal-icon gameover-icon"><i class="fa-solid fa-heart-crack"></i></div>
             <h2>Game Over</h2>
-            <p>You made 3 mistakes. Better luck next time!</p>
-            <button class="primary" id="btn-close-gameover">Try Again</button>
+            <p>You have made 5 incorrect entries on this board. Edits are now locked.</p>
+            <div class="modal-actions">
+                <button class="btn-primary" id="btn-modal-gameover-restart">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Restart Sandbox
+                </button>
+                <button class="btn-outline" id="btn-modal-gameover-solve">
+                    <i class="fa-solid fa-robot"></i> Watch AI Solve
+                </button>
+            </div>
         </div>
     </div>
 
